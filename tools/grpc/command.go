@@ -28,6 +28,7 @@ var (
 
 type GrpcCommand interface {
 	app.Command
+	ServerOptions() []baseGrpc.ServerOption
 }
 
 type ServiceHandler interface {
@@ -101,8 +102,12 @@ func (c *grpcCommand) Run(ctx context.Context) error {
 		return err
 	}
 
-	c.connection = grpc.NewServer(c, c.middlewares, c.streamMw, c.addr, c.logger, baseGrpc.MaxRecvMsgSize(c.maxRecvMsgSize))
+	c.connection = grpc.NewServer(c, c.middlewares, c.streamMw, c.addr, c.logger, c.ServerOptions()...)
 	return c.connection.Serve(ctx)
+}
+
+func (c *grpcCommand) ServerOptions() []baseGrpc.ServerOption {
+	return []baseGrpc.ServerOption{baseGrpc.MaxRecvMsgSize(c.maxRecvMsgSize)}
 }
 
 func (c *grpcCommand) Usage(ctx context.Context) error {

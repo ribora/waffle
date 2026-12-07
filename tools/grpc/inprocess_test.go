@@ -7,7 +7,9 @@ import (
 	"testing"
 
 	baseGrpc "google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/health/grpc_health_v1"
+	"google.golang.org/grpc/status"
 
 	grpc "github.com/ribora/grpc/server"
 )
@@ -106,6 +108,21 @@ func TestServeRunsTheInterceptorsInTheOrderGiven(t *testing.T) {
 
 	if got := log.String(); got != "outer middle inner" {
 		t.Fatalf("entered: %q, want outer middle inner", got)
+	}
+}
+
+func TestServeKeepsTheCommandsReceiveSize(t *testing.T) {
+	command := NewGrpcCommand(nil, nil, nil, nil, nil, 64, nil)
+	server, err := Serve([]ServiceHandler{&healthService{}}, nil, nil, command.ServerOptions()...)
+	if err != nil {
+		t.Fatalf("serve: %v", err)
+	}
+	defer server.Close()
+
+	_, err = grpc_health_v1.NewHealthClient(server.Conn()).Check(t.Context(), &grpc_health_v1.HealthCheckRequest{Service: strings.Repeat("x", 128)})
+
+	if status.Code(err) != codes.ResourceExhausted {
+		t.Fatalf("check: %v, want ResourceExhausted", err)
 	}
 }
 

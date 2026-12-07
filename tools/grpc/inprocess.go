@@ -11,13 +11,13 @@ import (
 	grpc "github.com/ribora/grpc/server"
 )
 
-// The chain comes from UnaryChain, the same function the daemon uses: a harness
-// that rebuilt it would be checking its own copy of the order.
-func Serve(handlers []ServiceHandler, interceptors []grpc.Interceptor, streamInterceptors []grpc.StreamInterceptor) (*InProcess, error) {
-	server := baseGrpc.NewServer(
+// The chain comes from UnaryChain and the options from GrpcCommand.ServerOptions,
+// as the daemon's do: a harness that rebuilt them would be checking its own copy.
+func Serve(handlers []ServiceHandler, interceptors []grpc.Interceptor, streamInterceptors []grpc.StreamInterceptor, options ...baseGrpc.ServerOption) (*InProcess, error) {
+	server := baseGrpc.NewServer(append(options,
 		baseGrpc.ChainUnaryInterceptor(UnaryChain(interceptors)...),
 		baseGrpc.ChainStreamInterceptor(StreamChain(streamInterceptors)...),
-	)
+	)...)
 	for _, handler := range handlers {
 		handler.Start(server)
 	}
