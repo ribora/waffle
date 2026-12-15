@@ -107,10 +107,10 @@ Every run merges, including the first — it merges into an empty document, so e
 | | |
 |---|---|
 | **Added** when the code has it and the file doesn't | schemas, fields, parameters, operations — each marked `TODO(openapi)`, so unfinished prose is greppable |
-| **Kept in sync** on every run | `required`, nullability, `operationId`, and what a `validate` rule derives: `format`, `enum`, `pattern`, the length, range and item bounds, `x-constraints` |
-| **Left alone** | `summary`, `description`, examples, extra responses, a derived keyword with no `validate` rule behind it, and everything outside `paths` and `components` |
+| **Kept in sync** on every run | `required`, nullability, and what a `validate` rule derives: `format`, `enum`, `pattern`, the length, range and item bounds, `x-constraints` |
+| **Left alone** | an `operationId` already in the file, `summary`, `description`, examples, extra responses, a derived keyword with no `validate` rule behind it, and everything outside `paths` and `components` |
 | **Warned** | anything in the file the code doesn't produce — a hand-written operation, or something stale after a rename |
-| **Error** | a field or parameter whose type contradicts the code, or a field the code no longer has |
+| **Error** | a field or parameter whose type contradicts the code, a field the code no longer has, or two operations under one `operationId` |
 
 Warnings are logged and the command still succeeds. Structural conflicts make it exit non-zero; the merged file is written first, so you can open it and see what disagreed.
 
@@ -135,7 +135,7 @@ The request type registered with `Bind` supplies both the parameters and the bod
 
 Parameters that share a name across requests share one component when their location, type and requiredness agree. When they disagree, the generator splits them into `pkg.ReqType.name` components and warns, rather than merging two different contracts under one name.
 
-`operationId` is derived from the handler — its method name, extended with the package, the path and the HTTP method only as far as uniqueness requires. Rename a handler and the id follows on the next run.
+An operation without an `operationId` gets one proposed from the handler — its method name, extended with the package, the path and the HTTP method only as far as uniqueness requires. From then on the id is yours: generated clients name their methods after it, so rename it in the file when the proposal reads badly, and a renamed handler leaves it as it is. A route whose path or method changes is a new operation, so carry its id over by hand.
 
 ### In CI
 

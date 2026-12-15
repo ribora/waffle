@@ -17,7 +17,7 @@ require (
 	github.com/ribora/failure v1.5.0
 	github.com/ribora/grpc v1.8.0
 	github.com/ribora/hilton v1.3.0
-	github.com/ribora/http v1.16.0
+	github.com/ribora/http v1.17.0
 	github.com/ribora/pry v1.5.0
 	github.com/ribora/redis v1.5.0
 	github.com/ribora/session v1.3.0
