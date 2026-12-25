@@ -21,7 +21,7 @@ require (
 	github.com/ribora/pry v1.5.0
 	github.com/ribora/redis v1.5.0
 	github.com/ribora/session v1.3.0
-	github.com/ribora/sql v1.17.0
+	github.com/ribora/sql v1.18.0
 	github.com/ribora/whisk v1.5.0
 	golang.org/x/mod v0.42.0
 	golang.org/x/tools v0.52.0
